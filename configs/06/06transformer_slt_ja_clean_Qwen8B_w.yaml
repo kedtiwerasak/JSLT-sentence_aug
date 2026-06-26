@@ -1,0 +1,43 @@
+# configs/06/ — CLEAN-SPLIT CORE augmentation matrix (video-independent split)
+# augmentation (Qwen3-8B), V2 dev
+# Depth 1 (empirically justified by v5 depth ablation). Augmentation regime (100 ep).
+# checkpoint_dir/seed are overridden per run by run_clean_core.ps1 (3 seeds: 42/123/2024).
+# Train:    python scripts/train.py --config configs/06/06transformer_slt_ja_clean_Qwen8B_w.yaml --seed <S> --checkpoint_dir checkpoints/06/Qwen8B/seed<S> --ckpt_metric wer
+# Evaluate: conda run -n eval python scripts/evaluate.py --config configs/06/06transformer_slt_ja_clean_Qwen8B_w.yaml --checkpoint <ckpt>/best.pt --output_dir results/06/Qwen8B/seed<S> --beam_size 4
+
+data:
+  label_dir:        "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese/Qwen8B/filetered_in_dev"
+  features_dir:     "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/japanese/06/Qwen8B"
+  video_path:       "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese"
+  max_frames:       128
+  sampling:         "uniform"
+  max_label_len:    128
+  min_freq:         1
+  resize:           [224, 224]
+  batch_size:       32
+  num_workers:      2
+  pin_memory:       true
+
+model:
+  feat_dim:             2048
+  d_model:              256
+  nhead:                8
+  num_encoder_layers:   1
+  num_decoder_layers:   1
+  dim_feedforward:      1024
+  dropout:              0.1
+
+training:
+  epochs:                   100
+  lr:                       4.0e-4
+  weight_decay:             1.0e-4
+  grad_clip:                1.0
+  warmup_steps:             500
+  label_smoothing:          0.1
+  use_amp:                  true
+  accumulate_grad_batches:  1
+  log_interval:             50
+  seed:                     42
+  checkpoint_dir:           "checkpoints/06/Qwen8B/seed42"
+  ckpt_metric:              "wer"

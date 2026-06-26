@@ -1,0 +1,114 @@
+# configs/transformer_slt_config.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+# TransformerSLT training configuration.
+#
+# Workflow:
+#   1. Run preprocessing:
+#        python scripts/preprocess.py \
+#            --data_root  data/raw \
+#            --video_path data/raw/videos \
+#            --output_dir data/preprocessed \
+#            --backbone   resnet50
+#
+#   2. Update the paths below to match your dataset.
+#
+#   3. Train:
+#        python scripts/train.py --config configs/transformer_slt_config.yaml
+#
+#   4. Evaluate:
+#        python scripts/evaluate.py \
+#            --config     configs/transformer_slt_config.yaml \
+#            --checkpoint checkpoints/transformer_slt/best.pt \
+#            --output_dir results/test
+# ─────────────────────────────────────────────────────────────────────────────
+
+data:
+  # ── Label files ─────────────────────────────────────────────────────────────
+  # Directory tree:
+  #   label_dir/
+  #     train/labels.tsv   (sent_id TAB video_id TAB sentence TAB tokenized)
+  #     dev/labels.tsv
+  #     test/labels.tsv
+  label_dir:        "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels/Llama8B/filtered"
+
+  # ── Pre-extracted features ───────────────────────────────────────────────────
+  # features_dir : flat folder of {sent_id}.npy files (shared across experiments)
+  #                if set, takes priority over preprocessed_dir/features/
+  # preprocessed_dir : experiment metadata — vocab.json, stats.json, preprocess_info.json
+  features_dir:     "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/japanese/02/02fil_Llama8B"
+
+  # ── Raw video source (only needed if .npy is missing) ───────────────────────
+  # {video_path}/{video_id}.mp4  OR  {video_path}/{video_id}/*.png|jpg
+  video_path:       "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese"
+
+  # ── Temporal settings ────────────────────────────────────────────────────────
+  max_frames:       128          # uniform sampling to this length
+  sampling:         "uniform"    # uniform | head | random
+
+  # ── Target sequence settings ─────────────────────────────────────────────────
+  max_label_len:    128          # includes BOS and EOS tokens
+  min_freq:         1            # minimum token frequency for vocabulary
+
+  # ── Frame settings (only used for on-the-fly raw loading) ───────────────────
+  resize:           [224, 224]   # [H, W] — used only without preprocess step
+
+  # ── DataLoader settings ──────────────────────────────────────────────────────
+  batch_size:       32
+  num_workers:      2
+  pin_memory:       true
+
+
+model:
+  # feat_dim is auto-detected from data/preprocessed/preprocess_info.json.
+  # Set it explicitly here to override (e.g. if using a custom extractor).
+  feat_dim:             null       # null = auto-detect (2048 for resnet50)
+
+  d_model:              256        # transformer hidden dimension
+  nhead:                8          # number of attention heads
+  num_encoder_layers:   1          # TransformerSLT uses a single encoder layer
+  num_decoder_layers:   1          # TransformerSLT uses a single decoder layer
+  dim_feedforward:      1024       # FFN hidden size
+  dropout:              0.1
+
+
+training:
+  epochs:                   100
+  lr:                       4.0e-4    # SophiaG-equivalent starting LR
+  weight_decay:             1.0e-4
+  grad_clip:                1.0
+  warmup_steps:             500
+  label_smoothing:          0.1
+  use_amp:                  true      # mixed precision (CUDA only)
+  accumulate_grad_batches:  1         # increase if batch_size < 32
+  log_interval:             50        # steps between console logs
+
+  checkpoint_dir:           "checkpoints/02/02fil_Llama8B"
+
+  # Checkpoint selection metric.
+  # "wer"      — save best by WER only (fast, default)
+  # "combined" — save best by 0.5*WER + 0.3*(1-BERTScore) + 0.2*(1-BLEU4)
+  #              requires bert-score and sacrebleu installed
+  ckpt_metric:              "wer"
+
+
+# ## Data Preprocessing
+# python scripts/preprocess.py \
+#     --data_root    "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels/Llama8B/filtered" \
+#     --video_path   "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese" \
+#     --output_dir   "./preprocessed/japanese/02/02fil_Llama8B" \
+#     --features_dir "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50" \
+#     --backbone     resnet50 \
+#     --num_workers  4 \
+#     --folder_key   sent_id \
+#     --no_copy_labels
+
+# ## Model Training
+# python scripts/train.py --config configs/02/02transformer_slt_ja_fil_Llama8B_w.yaml --ckpt_metric wer
+
+# ## Evaluation
+# python scripts/evaluate.py \
+#     --config      configs/02/02transformer_slt_ja_fil_Llama8B_w.yaml \
+#     --checkpoint  checkpoints/02/02fil_Llama8B/best.pt \
+#     --output_dir  results/02/02fil_Llama8B \
+#     --beam_size  4

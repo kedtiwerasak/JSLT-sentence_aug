@@ -1,0 +1,48 @@
+# configs/05/ — DEPTH ABLATION on the CLEAN (video-independent) split
+# ─────────────────────────────────────────────────────────────────────────────
+# Reviewer #1 point #4: justify single-layer or run a multi-layer Transformer.
+# This version varies encoder/decoder depth (L1 / L3 / L6) on the leakage-free
+# split (data/labels_vsplit/...). L1 = clean-split baseline reference.
+#
+# Train:    python scripts/train.py --config configs/05/05transformer_slt_ja_clean_baseline_L1_w.yaml --ckpt_metric wer
+# Evaluate: conda run -n eval python scripts/evaluate.py --config <this> \
+#               --checkpoint checkpoints/05/baseline_clean_L1/best.pt --output_dir results/05/baseline_clean_L1 --beam_size 4
+# ─────────────────────────────────────────────────────────────────────────────
+
+data:
+  label_dir:        "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese/baseline/filtered"
+  features_dir:     "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/japanese/05/baseline_clean"   # vocab built from clean train split (shared by L1/L3/L6)
+  video_path:       "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese"
+
+  max_frames:       128
+  sampling:         "uniform"
+  max_label_len:    128
+  min_freq:         1
+  resize:           [224, 224]
+  batch_size:       32
+  num_workers:      2
+  pin_memory:       true
+
+model:
+  feat_dim:             2048       # resnet50 (set explicitly: clean preprocessed_dir has no preprocess_info.json)
+  d_model:              256
+  nhead:                8
+  num_encoder_layers:   1
+  num_decoder_layers:   1
+  dim_feedforward:      1024
+  dropout:              0.1
+
+training:
+  epochs:                   100
+  lr:                       4.0e-4
+  weight_decay:             1.0e-4
+  grad_clip:                1.0
+  warmup_steps:             500
+  label_smoothing:          0.1
+  use_amp:                  true
+  accumulate_grad_batches:  1
+  log_interval:             50
+  seed:                     42
+  checkpoint_dir:           "checkpoints/05/baseline_clean_L1"
+  ckpt_metric:              "wer"

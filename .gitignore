@@ -1,0 +1,49 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.eggs/
+.ipynb_checkpoints/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+.conda/
+
+# ---- Datasets & raw inputs (not redistributed) ----
+data/raw/
+data/preprocessed/
+preprocessed/
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# ---- Extracted features / model weights ----
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+
+# ---- Experiment outputs ----
+results/
+runs/
+*.log
+*.tfevents.*
+
+# ---- Third-party evaluation-metric libraries (install separately) ----
+bleurt/
+COMET/
+bert_score/
+
+# ---- Editors / OS ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

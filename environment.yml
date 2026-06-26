@@ -1,0 +1,43 @@
+# TransformerSLT Conda Environment
+# -----------------------------------------------------------------------
+# Create:   conda env create -f environment.yml
+# Activate: conda activate transformer_slt
+# Update:   conda env update -f environment.yml --prune
+# Remove:   conda env remove -n transformer_slt
+#
+# NOTE: PyTorch and all pip packages are installed by install.cmd,
+#       not here, to avoid the --index-url / PyPI conflict.
+# -----------------------------------------------------------------------
+
+name: transformer_slt
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  # -- Python ---------------------------------------------------------------
+  - python=3.11
+  - pip>=23.0
+
+  # -- Scientific stack -----------------------------------------------------
+  - numpy>=1.24
+  - scipy>=1.11
+  - pandas>=2.0
+  - matplotlib>=3.7
+  - tqdm>=4.66
+
+  # -- YAML -----------------------------------------------------------------
+  - pyyaml>=6.0
+
+  # -- Video / image --------------------------------------------------------
+  - opencv>=4.8
+
+  # -- NLP utilities --------------------------------------------------------
+  - nltk>=3.8
+  - sentencepiece>=0.2
+
+  # -- TensorFlow (GPU) for BLEURT ------------------------------------------
+  # Installed via pip in install.cmd to get the GPU-enabled build.
+  # Uncomment the line below only if you prefer the conda CPU-only build:
+  # - tensorflow>=2.15,<2.21

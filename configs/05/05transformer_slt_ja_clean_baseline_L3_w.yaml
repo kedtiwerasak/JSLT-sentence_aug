@@ -1,0 +1,43 @@
+# configs/05/ — DEPTH ABLATION on the CLEAN (video-independent) split — 3 layers
+# Reviewer #1 point #4. Shares clean-split vocab (preprocessed_dir) with L1/L6.
+# Train:    python scripts/train.py --config configs/05/05transformer_slt_ja_clean_baseline_L3_w.yaml --ckpt_metric wer
+# Evaluate: conda run -n eval python scripts/evaluate.py --config <this> \
+#               --checkpoint checkpoints/05/baseline_clean_L3/best.pt --output_dir results/05/baseline_clean_L3 --beam_size 4
+
+data:
+  label_dir:        "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese/baseline/filtered"
+  features_dir:     "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/japanese/05/baseline_clean"
+  video_path:       "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese"
+
+  max_frames:       128
+  sampling:         "uniform"
+  max_label_len:    128
+  min_freq:         1
+  resize:           [224, 224]
+  batch_size:       32
+  num_workers:      2
+  pin_memory:       true
+
+model:
+  feat_dim:             2048
+  d_model:              256
+  nhead:                8
+  num_encoder_layers:   3
+  num_decoder_layers:   3
+  dim_feedforward:      1024
+  dropout:              0.1
+
+training:
+  epochs:                   100
+  lr:                       4.0e-4
+  weight_decay:             1.0e-4
+  grad_clip:                1.0
+  warmup_steps:             500
+  label_smoothing:          0.1
+  use_amp:                  true
+  accumulate_grad_batches:  1
+  log_interval:             50
+  seed:                     42
+  checkpoint_dir:           "checkpoints/05/baseline_clean_L3"
+  ckpt_metric:              "wer"
