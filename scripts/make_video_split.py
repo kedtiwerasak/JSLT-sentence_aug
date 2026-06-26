@@ -34,8 +34,8 @@ plus split_manifest.json listing the video ids per split (for reproducibility).
 Example
 -------
   python scripts/make_video_split.py \
-    --src_dir "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels/baseline/filtered" \
-    --out_dir "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese/baseline/filtered" \
+    --src_dir "data/labels/baseline/filtered" \
+    --out_dir "data/labels_vsplit/japanese/baseline/filtered" \
     --seed 42
 """
 from __future__ import annotations

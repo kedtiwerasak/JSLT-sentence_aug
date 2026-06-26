@@ -29,18 +29,18 @@ data:
   #     train/labels.tsv   (sent_id TAB video_id TAB sentence TAB tokenized)
   #     dev/labels.tsv
   #     test/labels.tsv
-  label_dir:        "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels/baseline/all_data"
+  label_dir:        "data/labels/baseline/all_data"
 
   # ── Pre-extracted features ───────────────────────────────────────────────────
   # features_dir : flat folder of {sent_id}.npy files (shared across experiments)
   #                if set, takes priority over preprocessed_dir/features/
   # preprocessed_dir : experiment metadata — vocab.json, stats.json, preprocess_info.json
-  features_dir:     "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50"
+  features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
   preprocessed_dir: "./preprocessed/japanese/01/01all_baseline"
 
   # ── Raw video source (only needed if .npy is missign) ───────────────────────
   # {video_path}/{video_id}.mp4  OR  {video_path}/{video_id}/*.png|jpg
-  video_path:       "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese"
+  video_path:       "data/output/japanese"
 
   # ── Temporal settings ────────────────────────────────────────────────────────
   max_frames:       128          # uniform sampling to this length
@@ -94,10 +94,10 @@ training:
 
 # ## Data Preprocessing
 # python scripts/preprocess.py \
-#     --data_root    "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels/baseline/all_data" \
-#     --video_path   "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese" \
+#     --data_root    "data/labels/baseline/all_data" \
+#     --video_path   "data/output/japanese" \
 #     --output_dir   "./preprocessed/japanese/01/01all_baseline" \
-#     --features_dir "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50" \
+#     --features_dir "data/preprocessed/japanese_sent_aug/features/resnet50" \
 #     --backbone     resnet50 \
 #     --num_workers  4 \
 #     --folder_key   sent_id \

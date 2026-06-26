@@ -10,10 +10,10 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 data:
-  label_dir:        "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese/baseline/filtered"
-  features_dir:     "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50"
+  label_dir:        "data/labels_vsplit/japanese/baseline/filtered"
+  features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
   preprocessed_dir: "./preprocessed/japanese/05/baseline_clean"   # vocab built from clean train split (shared by L1/L3/L6)
-  video_path:       "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese"
+  video_path:       "data/output/japanese"
 
   max_frames:       128
   sampling:         "uniform"

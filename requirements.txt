@@ -17,9 +17,9 @@ nltk>=3.8.0              # METEOR
 pandas>=2.0.0
 
 # ── Evaluation metrics (model-based) — optional, used by evaluate.py ─────────
-# bert-score>=0.3.13     # BERTScore  (from D:/code/evaluation_metrics/bert_score)
-# bleurt-score           # BLEURT     (from D:/code/evaluation_metrics/bleurt)
-# unbabel-comet>=2.0.0   # COMET      (from D:/code/evaluation_metrics/COMET)
+# bert-score>=0.3.13     # BERTScore  (from the evaluation_metrics project: bert_score/)
+# bleurt-score           # BLEURT     (from the evaluation_metrics project: bleurt/)
+# unbabel-comet>=2.0.0   # COMET      (from the evaluation_metrics project: COMET/)
 
 # ── Utilities ─────────────────────────────────────────────────────────────────
 tqdm>=4.66.0

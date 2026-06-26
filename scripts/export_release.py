@@ -15,8 +15,8 @@ paraphrases makes the augmented target sentences reproducible.
 Usage
 -----
   python scripts/export_release.py \
-    --labels_dir "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese/baseline/filtered" \
-    --aug_root   "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels" \
+    --labels_dir "data/labels_vsplit/japanese/baseline/filtered" \
+    --aug_root   "data/labels" \
     --language   japanese \
     --out_dir    release
 """

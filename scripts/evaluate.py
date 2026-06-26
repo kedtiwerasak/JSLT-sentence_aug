@@ -30,7 +30,7 @@ Usage
       --checkpoint checkpoints/best.pt \\
       --split     test \\
       --output_dir results/test \\
-      --eval_metrics_dir D:\\code\\evaluation_metrics
+      --eval_metrics_dir ./evaluation_metrics
 
   # Skip heavy ML metrics:
   python scripts/evaluate.py ... --skip_bleurt --skip_comet --skip_bert
@@ -195,8 +195,9 @@ def parse_args():
     p.add_argument("--split",       default="test",
                    help="Dataset split to evaluate (train/dev/test)")
     p.add_argument("--output_dir",  required=True)
-    p.add_argument("--eval_metrics_dir", default=r"D:\code\evaluation_metrics",
-                   help="Path to the evaluation_metrics project")
+    p.add_argument("--eval_metrics_dir", default="evaluation_metrics",
+                   help="Path to the evaluation_metrics project (see README; "
+                        "holds statistic_base.py / lm_base.py + bert_score/bleurt/COMET)")
     p.add_argument("--beam_size",   type=int, default=1,
                    help="Beam size for decoding (1=greedy, >1=beam search)")
     p.add_argument("--batch_size",  type=int, default=None,

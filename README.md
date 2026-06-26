@@ -1,22 +1,168 @@
-# All processes
-## Data Preprocessing
+# JSLT — Japanese Sign Language Translation with LLM Sentence Augmentation
+
+Source code for a Japanese Sign Language Translation (SLT) system that translates
+signing video into Japanese text, together with an **LLM-based target-sentence
+augmentation** study. The translator is a vanilla PyTorch Transformer
+encoder–decoder operating on per-frame CNN features; augmentation paraphrases the
+target sentences with several open LLMs (Llama-8B, Qwen-8B, Gemma-9B, and their
+union "ALLMs") to enlarge the training corpus.
+
+> This is a **light, code-only release**. Datasets, extracted features, trained
+> checkpoints, experiment outputs, and the third-party evaluation-metric
+> libraries are **not** included — see [Data & artifacts](#data--artifacts).
+
+## Architecture
+
+A standard `nn.Transformer` encoder–decoder (it borrows hyper-parameters from the
+Signformer work but is **not** the bespoke Signformer architecture):
+
+| Hyper-parameter | Value |
+|---|---|
+| Input features | ResNet-50, 2048-dim per frame (configurable backbone) |
+| `d_model` | 256 |
+| Heads | 8 |
+| Encoder / decoder layers | 1 (depth ablation: 1 / 3 / 6) |
+| Feed-forward dim | 1024 |
+| Max frames | 128 (uniform temporal sampling) |
+
+Greedy and beam-search decoding are both supported (`--beam_size`).
+
+## Repository layout
+
 ```
+configs/            experiment configs (YAML)
+  transformer_slt_config.yaml   template / example only
+  01..06/                       numbered experiment sets (see below)
+data/
+  dataset.py        TransformerSLTDataset (reads 4-col TSV + .npy features)
+models/
+  transformer_slt.py            TransformerSLT model (+ SignFormer alias)
+utils/
+  vocab.py          whitespace vocab over pre-tokenized targets
+  metrics.py        training-time WER
+scripts/
+  preprocess.py     extract CNN features from frames/videos -> .npy
+  train.py          training loop (--seed, --checkpoint_dir, --ckpt_metric)
+  evaluate.py       full metric suite (delegates to evaluation_metrics)
+  aggregate_seeds.py            mean ± std across seeds
+  make_video_split.py           build a video-disjoint (leakage-free) split
+  make_augmented_split.py       expand a split with LLM paraphrases
+  export_release.py             reproducibility bundle (video/sent IDs + aug)
+  create_sample_data.py         tiny synthetic sample for smoke-testing
+install.cmd         Windows conda environment setup
+environment.yml     conda environment
+requirements.txt    pip requirements
+*.sh / *.ps1        batch run scripts (seeds, depth ablation, core matrix)
+```
+
+### Config sets
+
+All sets share the architecture and differ by training regime × validation strategy:
+
+| Set | Description |
+|---|---|
+| `01` | Augmentation regime, validate on augmented dev (V2) + baselines |
+| `02` | Augmentation regime, validate on original dev (V1) |
+| `03` / `04` | Fine-tuning regime (resume a pretrained checkpoint, train on baseline) |
+| `05` | Depth ablation (L1 / L3 / L6) on the clean split |
+| `06` | Clean-split core matrix: baseline + 4 LLMs, video-disjoint split |
+
+## Setup
+
+Requires Python 3.11, a CUDA-capable GPU (adjust `CUDA_TAG` in `install.cmd` for
+your CUDA version), and conda.
+
+```bat
+:: Windows (creates the conda env, installs Torch + deps + local metric libs)
+install.cmd
+```
+
+Or manually:
+
+```bash
+conda env create -f environment.yml
+conda activate transformer_slt
+pip install -r requirements.txt
+```
+
+The model-based metrics (BERTScore, BLEURT, COMET) are provided by a separate
+**`evaluation_metrics`** project that wraps `statistic_base.py` / `lm_base.py`
+and the `bert_score`, `bleurt`, and `COMET` libraries. Place that checkout where
+`evaluate.py --eval_metrics_dir` (default `evaluation_metrics`) and `install.cmd`
+(`EVAL_DIR`) can find it, or pass the path explicitly.
+
+## Data & artifacts
+
+The following are **not** redistributed in this repo (excluded via `.gitignore`):
+
+- **Video / frames** — from the *YouTube-SL-25* JSL subset; redistribution is
+  restricted. Use `scripts/export_release.py` to emit the per-split **video IDs
+  and sentence IDs** so the exact splits can be reconstructed locally.
+- **Extracted features** (`*.npy`), **checkpoints** (`*.pt`), **results**, and
+  the third-party metric libraries.
+
+Expected local layout once you provide the data (relative to the repo root; all
+paths are configurable in the YAML files):
+
+```
+data/labels/<LLM>/<filter>/{train,dev,test}/...   label TSVs (sentence-level split)
+data/labels_vsplit/japanese/<LLM>/...             video-disjoint split
+data/output/japanese/                             source videos / frame folders
+data/preprocessed/.../features/resnet50/          extracted .npy features
+```
+
+**Label TSV** is tab-separated with 4 columns:
+
+```
+sent_id <TAB> video_id <TAB> sentence <TAB> tokenized_sentences
+```
+
+`sentence` is the human-readable evaluation reference; `tokenized_sentences`
+(space-separated tokens) drives vocab building and training; `video_id` is the
+stem of the video file or frame folder.
+
+## Pipeline
+
+```bash
+# 1. Extract per-frame CNN features
 python scripts/preprocess.py \
-    --data_root  data/raw \
-    --video_path data/raw/videos \
-    --output_dir data/preprocessed \
+    --data_root  data/labels/baseline/filtered \
+    --video_path data/output/japanese \
+    --output_dir data/preprocessed/japanese \
     --backbone   resnet50 \
     --num_worker 4 \
     --folder_key sent_id
-```
-## Model Training
-```
-python scripts/train.py --config configs/transformer_slt_config.yaml
-```
-## Evaluation
-```
+
+# 2. Train
+python scripts/train.py --config configs/06/06transformer_slt_ja_clean_baseline_w.yaml \
+    --seed 42 --checkpoint_dir checkpoints/06/baseline/seed42 --ckpt_metric wer
+
+# 3. Evaluate (BLEU, chrF/chrF++, ROUGE, METEOR, BERTScore, BLEURT, COMET, WER)
 python scripts/evaluate.py \
-    --config      configs/transformer_slt_config.yaml \
-    --checkpoint  checkpoints/transformer_slt/best.pt \
-    --output_dir  results/test
+    --config     configs/06/06transformer_slt_ja_clean_baseline_w.yaml \
+    --checkpoint checkpoints/06/baseline/seed42/best.pt \
+    --output_dir results/06/baseline/seed42 \
+    --beam_size  4
 ```
+
+### Multi-seed runs
+
+```bash
+bash run_seeds.sh                 # train + eval across seeds
+python scripts/aggregate_seeds.py results/.../seed42 results/.../seed123 results/.../seed2024
+```
+
+`run_clean_core.ps1` / `run_v5*.ps1` reproduce the clean-split core matrix and the
+depth ablation end-to-end (train → eval best & latest → aggregate).
+
+## Notes
+
+- `configs/transformer_slt_config.yaml` is a **template only** — use the numbered
+  configs for real experiments.
+- The `make_video_split.py` tooling exists because the original sentence-level
+  shuffle leaks videos across train/dev/test (features are per-video); the
+  `*_vsplit` / clean configs use a **video-disjoint** split instead.
+
+## License
+
+See [LICENSE](LICENSE).

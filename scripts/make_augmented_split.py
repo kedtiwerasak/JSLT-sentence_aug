@@ -20,10 +20,10 @@ sent_id, video_id, sentence, tokenized); augmentations come from the jsonl.
 Example
 -------
   python scripts/make_augmented_split.py \
-    --clean_base "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese/baseline/filtered" \
-    --jsonl_root "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels" \
+    --clean_base "data/labels_vsplit/japanese/baseline/filtered" \
+    --jsonl_root "data/labels" \
     --jsonl_prefix jp \
-    --out_root    "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese"
+    --out_root    "data/labels_vsplit/japanese"
 """
 from __future__ import annotations
 

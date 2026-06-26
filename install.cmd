@@ -23,8 +23,10 @@ set PYTHON_VER=3.11
 set CUDA_TAG=cu130
 set TORCH_INDEX=https://download.pytorch.org/whl/%CUDA_TAG%
 
-:: Paths to local evaluation_metrics packages
-set EVAL_DIR=D:\code\evaluation_metrics
+:: Paths to local evaluation_metrics packages.
+:: Point this at your checkout of the evaluation_metrics project (holds
+:: statistic_base.py / lm_base.py and the bert_score, bleurt, COMET sources).
+set EVAL_DIR=evaluation_metrics
 set BERT_SCORE_DIR=%EVAL_DIR%\bert_score
 set BLEURT_DIR=%EVAL_DIR%\bleurt
 set COMET_DIR=%EVAL_DIR%\COMET
@@ -121,7 +123,7 @@ echo   Verifying installation ...
 echo ============================================================
 python -c "import torch, torchvision, numpy, cv2, yaml, sacrebleu, rouge_score, nltk, pandas; print('  torch       :', torch.__version__); print('  torchvision :', torchvision.__version__); print('  numpy       :', numpy.__version__); print('  opencv      :', cv2.__version__); print('  sacrebleu   :', sacrebleu.__version__); print('  CUDA avail  :', torch.cuda.is_available()); print('  GPU         :', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'N/A'); print(); print('  All core packages OK.')"
 
-python -c "import sys; sys.path.insert(0,'D:/code/evaluation_metrics'); from statistic_base import cal_bleu; from lm_base import cal_bert_score; print('  evaluation_metrics imports OK.')"
+python -c "import sys; sys.path.insert(0,'evaluation_metrics'); from statistic_base import cal_bleu; from lm_base import cal_bert_score; print('  evaluation_metrics imports OK.')"
 if errorlevel 1 echo [WARN] evaluation_metrics import check failed - run scripts/evaluate.py later to diagnose.
 
 echo.

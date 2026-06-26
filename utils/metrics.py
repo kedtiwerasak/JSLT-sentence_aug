@@ -3,8 +3,8 @@ utils/metrics.py
 Word Error Rate for TransformerSLT training-time evaluation.
 
 Full evaluation suite (BLEU, chrF, ROUGE, METEOR, BERT-Score, BLEURT,
-COMET) lives in scripts/evaluate.py and delegates to
-D:\\code\\evaluation_metrics.
+COMET) lives in scripts/evaluate.py and delegates to the external
+evaluation_metrics package (see README).
 """
 
 from typing import List

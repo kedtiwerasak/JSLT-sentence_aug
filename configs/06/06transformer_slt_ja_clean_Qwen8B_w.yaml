@@ -6,10 +6,10 @@
 # Evaluate: conda run -n eval python scripts/evaluate.py --config configs/06/06transformer_slt_ja_clean_Qwen8B_w.yaml --checkpoint <ckpt>/best.pt --output_dir results/06/Qwen8B/seed<S> --beam_size 4
 
 data:
-  label_dir:        "D:/SL_dataset/dataset/09YouTube-SL-25/data/labels_vsplit/japanese/Qwen8B/filetered_in_dev"
-  features_dir:     "C:/Users/plug/Desktop/preprocessed/japanese_sent_aug/features/resnet50"
+  label_dir:        "data/labels_vsplit/japanese/Qwen8B/filetered_in_dev"
+  features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
   preprocessed_dir: "./preprocessed/japanese/06/Qwen8B"
-  video_path:       "D:/SL_dataset/dataset/09YouTube-SL-25/output/japanese"
+  video_path:       "data/output/japanese"
   max_frames:       128
   sampling:         "uniform"
   max_label_len:    128
