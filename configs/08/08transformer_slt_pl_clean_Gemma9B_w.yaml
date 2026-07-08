@@ -1,0 +1,37 @@
+# configs/08/ — POLISH augmentation V1 (original dev). augmentation Gemma-2-9B (high-diversity)
+# Generality experiment (reviewer #1). label_dir uses /filtered (V1). depth 1, 100 ep.
+# Run: python scripts/train.py --config configs/08/08transformer_slt_pl_clean_Gemma9B_w.yaml --seed <S> --checkpoint_dir checkpoints/08/pl_Gemma9B/seed<S> --ckpt_metric wer
+data:
+  label_dir:        "data/labels_vsplit/polish/Gemma9B/filtered"
+  features_dir:     "data/preprocessed/polish_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/polish/08/Gemma9B"
+  video_path:       "data/output/polish"
+  max_frames:       128
+  sampling:         "uniform"
+  max_label_len:    128
+  min_freq:         1
+  resize:           [224, 224]
+  batch_size:       32
+  num_workers:      2
+  pin_memory:       true
+model:
+  feat_dim:             2048
+  d_model:              256
+  nhead:                8
+  num_encoder_layers:   1
+  num_decoder_layers:   1
+  dim_feedforward:      1024
+  dropout:              0.1
+training:
+  epochs:                   100
+  lr:                       4.0e-4
+  weight_decay:             1.0e-4
+  grad_clip:                1.0
+  warmup_steps:             500
+  label_smoothing:          0.1
+  use_amp:                  true
+  accumulate_grad_batches:  1
+  log_interval:             50
+  seed:                     42
+  checkpoint_dir:           "checkpoints/08/pl_Gemma9B/seed42"
+  ckpt_metric:              "wer"

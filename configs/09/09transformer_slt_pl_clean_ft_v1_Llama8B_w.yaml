@@ -1,0 +1,43 @@
+# configs/09/ — POLISH FINE-TUNING of the 08 (V1) augmented model (Llama-3.1-8B)
+# Fine-tune the 08 pl_Llama8B checkpoint on the ORIGINAL-only (baseline) clean training set.
+# 30 ep, lr 5e-5, 50 warmup, depth 1. Polish counterpart of the JSL 09 (FT from 08 LATEST).
+#
+# RESUME SOURCE (set in the runner): 08's LATEST (final-epoch) checkpoint.
+#   --resume checkpoints/09/pl_Llama8B/seed<S>/init.pt  (copy of checkpoints/08/pl_Llama8B/seed<S>/latest.pt)
+# Uses the 08 augmented vocab (copied into preprocessed_dir) so the checkpoint loads.
+#
+# Run (per seed S): python scripts/train.py --config configs/09/09transformer_slt_pl_clean_ft_v1_Llama8B_w.yaml --seed <S> #     --resume checkpoints/09/pl_Llama8B/seed<S>/init.pt --checkpoint_dir checkpoints/09/pl_Llama8B/seed<S> --ckpt_metric wer
+data:
+  label_dir:        "data/labels_vsplit/polish/baseline/filtered"
+  features_dir:     "data/preprocessed/polish_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/polish/09/Llama8B"
+  video_path:       "data/output/polish"
+  max_frames:       128
+  sampling:         "uniform"
+  max_label_len:    128
+  min_freq:         1
+  resize:           [224, 224]
+  batch_size:       32
+  num_workers:      2
+  pin_memory:       true
+model:
+  feat_dim:             2048
+  d_model:              256
+  nhead:                8
+  num_encoder_layers:   1
+  num_decoder_layers:   1
+  dim_feedforward:      1024
+  dropout:              0.1
+training:
+  epochs:                   30
+  lr:                       5.0e-5
+  weight_decay:             1.0e-4
+  grad_clip:                1.0
+  warmup_steps:             50
+  label_smoothing:          0.1
+  use_amp:                  true
+  accumulate_grad_batches:  1
+  log_interval:             50
+  seed:                     42
+  checkpoint_dir:           "checkpoints/09/pl_Llama8B/seed42"
+  ckpt_metric:              "wer"

@@ -57,15 +57,19 @@ requirements.txt    pip requirements
 
 ### Config sets
 
-All sets share the architecture and differ by training regime × validation strategy:
+All sets use the leakage-free, video-disjoint split and share the architecture,
+differing by language × training regime. They correspond to the paper's tables:
 
-| Set | Description |
-|---|---|
-| `01` | Augmentation regime, validate on augmented dev (V2) + baselines |
-| `02` | Augmentation regime, validate on original dev (V1) |
-| `03` / `04` | Fine-tuning regime (resume a pretrained checkpoint, train on baseline) |
-| `05` | Depth ablation (L1 / L3 / L6) on the clean split |
-| `06` | Clean-split core matrix: baseline + 4 LLMs, video-disjoint split |
+| Set | Language | Description |
+|---|---|---|
+| `05` | JSL | Depth ablation (L1 / L3 / L6) on the baseline |
+| `06` | JSL | Augmentation regime: baseline + Llama / Qwen / Gemma / ALLMs (100 ep, lr 4e-4) |
+| `07` | JSL | Fine-tuning regime: pre-train augmented, fine-tune on original (30 ep, lr 5e-5) |
+| `08` | Polish | Augmentation regime: baseline + Llama / Qwen / Gemma |
+| `09` | Polish | Fine-tuning regime: Llama / Qwen / Gemma |
+
+Fine-tuning configs resume a pre-trained checkpoint via `train.py --resume` (the
+final-epoch augmentation checkpoint) and already carry the reduced learning rate.
 
 ## Setup
 
