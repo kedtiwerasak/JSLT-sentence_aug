@@ -91,13 +91,23 @@ and the `bert_score`, `bleurt`, and `COMET` libraries. Place that checkout where
 `evaluate.py --eval_metrics_dir` (default `evaluation_metrics`) and `install.cmd`
 (`EVAL_DIR`) can find it, or pass the path explicitly.
 
+## Reproducibility release
+
+Everything needed to reconstruct the exact data — **video IDs** (Japanese +
+Polish, per split), the **manual usability labels** (paper Table 2) and their
+criteria, per-sentence timing, and the **augmented target sentences** — ships in
+[`release/`](release/README.md). The full download → frames → features → train →
+evaluate pipeline is documented in [`REPRODUCE.md`](REPRODUCE.md), with a
+one-command synthetic smoke test (`python tests/smoke_pipeline.py`).
+
 ## Data & artifacts
 
 The following are **not** redistributed in this repo (excluded via `.gitignore`):
 
-- **Video / frames** — from the *YouTube-SL-25* JSL subset; redistribution is
-  restricted. Use `scripts/export_release.py` to emit the per-split **video IDs
-  and sentence IDs** so the exact splits can be reconstructed locally.
+- **Raw videos / frames** — from the *YouTube-SL-25* JSL & PSL subsets;
+  redistribution is restricted. Reconstruct them from the released video IDs
+  with `scripts/download_videos.py` + `scripts/extract_frames.py` (see
+  [`REPRODUCE.md`](REPRODUCE.md)).
 - **Extracted features** (`*.npy`), **checkpoints** (`*.pt`), **results**, and
   the third-party metric libraries.
 

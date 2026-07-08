@@ -37,6 +37,13 @@ runs/
 *.log
 *.tfevents.*
 
+# ---- Pipeline working dirs (regenerated; released compactly under release/) ----
+/raw_videos/
+/output/
+/logs/
+/labels_vsplit/
+tests/_smoke/
+
 # ---- Third-party evaluation-metric libraries (install separately) ----
 bleurt/
 COMET/
