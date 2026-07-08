@@ -1,0 +1,37 @@
+# Polish SLT — original-dev checkpoint selection (V1) — baseline, no augmentation (validation-strategy-independent), 100 ep
+# See README.md ("Config sets") and REPRODUCE.md.
+
+data:
+  label_dir:        "data/labels_vsplit/polish/baseline/filtered"
+  features_dir:     "data/preprocessed/polish_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/polish_v1/baseline"
+  video_path:       "data/output/polish"
+  max_frames:       128
+  sampling:         "uniform"
+  max_label_len:    128
+  min_freq:         1
+  resize:           [224, 224]
+  batch_size:       32
+  num_workers:      2
+  pin_memory:       true
+model:
+  feat_dim:             2048
+  d_model:              256
+  nhead:                8
+  num_encoder_layers:   1
+  num_decoder_layers:   1
+  dim_feedforward:      1024
+  dropout:              0.1
+training:
+  epochs:                   100
+  lr:                       4.0e-4
+  weight_decay:             1.0e-4
+  grad_clip:                1.0
+  warmup_steps:             500
+  label_smoothing:          0.1
+  use_amp:                  true
+  accumulate_grad_batches:  1
+  log_interval:             50
+  seed:                     42
+  checkpoint_dir:           "checkpoints/polish_v1/baseline/seed42"
+  ckpt_metric:              "wer"

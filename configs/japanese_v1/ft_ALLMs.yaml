@@ -1,13 +1,10 @@
-# configs/07/ — CLEAN-SPLIT FINE-TUNING of the 06 augmented model (Gemma9B)
-# Fine-tune the 06 Gemma9B checkpoint (06/Gemma9B/seed<S>/latest.pt) on the ORIGINAL-only
-# (baseline) clean training set. 30 ep, lr 5e-5, 50 warmup, depth 1. 3 seeds.
-# Uses the 06 (augmented) vocab via preprocessed_dir so the pretrained checkpoint loads.
-# Run (per seed S): python scripts/train.py --config configs/07/07transformer_slt_ja_clean_ft_Gemma9B_w.yaml --seed <S> #     --resume checkpoints/07/Gemma9B/seed<S>/init.pt --checkpoint_dir checkpoints/07/Gemma9B/seed<S> --ckpt_metric wer
+# Japanese SLT — original-dev checkpoint selection (V1) — fine-tuning regime (ALLMs): pre-train augmented then fine-tune on original, 30 ep, lr 5e-5
+# See README.md ("Config sets") and REPRODUCE.md.
 
 data:
   label_dir:        "data/labels_vsplit/japanese/baseline/filtered"
   features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
-  preprocessed_dir: "./preprocessed/japanese/07/Gemma9B"   # holds the copied 06 augmented vocab.json
+  preprocessed_dir: "./preprocessed/japanese_v1/ft_ALLMs"
   video_path:       "data/output/japanese"
   max_frames:       128
   sampling:         "uniform"
@@ -38,5 +35,5 @@ training:
   accumulate_grad_batches:  1
   log_interval:             50
   seed:                     42
-  checkpoint_dir:           "checkpoints/07/Gemma9B/seed42"
+  checkpoint_dir:           "checkpoints/japanese_v1/ft_ALLMs/seed42"
   ckpt_metric:              "wer"

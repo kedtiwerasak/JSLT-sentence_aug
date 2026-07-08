@@ -1,10 +1,10 @@
-# configs/08/ — POLISH augmentation V1 (original dev). Polish baseline (no augmentation)
-# Generality experiment (reviewer #1). label_dir uses /filtered (V1). depth 1, 100 ep.
-# Run: python scripts/train.py --config configs/08/08transformer_slt_pl_clean_baseline_w.yaml --seed <S> --checkpoint_dir checkpoints/08/pl_baseline/seed<S> --ckpt_metric wer
+# Polish SLT — original-dev checkpoint selection (V1) — augmentation regime, paraphraser Qwen8B, 100 ep, lr 4e-4
+# See README.md ("Config sets") and REPRODUCE.md.
+
 data:
-  label_dir:        "data/labels_vsplit/polish/baseline/filtered"
+  label_dir:        "data/labels_vsplit/polish/Qwen8B/filtered"
   features_dir:     "data/preprocessed/polish_sent_aug/features/resnet50"
-  preprocessed_dir: "./preprocessed/polish/08/baseline"
+  preprocessed_dir: "./preprocessed/polish_v1/aug_Qwen8B"
   video_path:       "data/output/polish"
   max_frames:       128
   sampling:         "uniform"
@@ -33,5 +33,5 @@ training:
   accumulate_grad_batches:  1
   log_interval:             50
   seed:                     42
-  checkpoint_dir:           "checkpoints/08/pl_baseline/seed42"
+  checkpoint_dir:           "checkpoints/polish_v1/aug_Qwen8B/seed42"
   ckpt_metric:              "wer"

@@ -57,19 +57,22 @@ requirements.txt    pip requirements
 
 ### Config sets
 
-All sets use the leakage-free, video-disjoint split and share the architecture,
-differing by language × training regime. They correspond to the paper's tables:
+All configs use the leakage-free, video-disjoint split and share the same
+architecture. They are grouped by language × **checkpoint-selection strategy**:
 
-| Set | Language | Description |
-|---|---|---|
-| `05` | JSL | Depth ablation (L1 / L3 / L6) on the baseline |
-| `06` | JSL | Augmentation regime: baseline + Llama / Qwen / Gemma / ALLMs (100 ep, lr 4e-4) |
-| `07` | JSL | Fine-tuning regime: pre-train augmented, fine-tune on original (30 ep, lr 5e-5) |
-| `08` | Polish | Augmentation regime: baseline + Llama / Qwen / Gemma |
-| `09` | Polish | Fine-tuning regime: Llama / Qwen / Gemma |
+| Group | Language | Validation strategy | Contents |
+|---|---|---|---|
+| `configs/japanese_v1/` | JSL | **V1** — select on the original dev (`filtered`) | `baseline`, `aug_{Llama8B,Qwen8B,Gemma9B,ALLMs}`, `ft_{…}` |
+| `configs/japanese_v2/` | JSL | **V2** — select on the augmented dev (`filetered_in_dev`) | `baseline`, `aug_{…}`, `ft_{…}` |
+| `configs/polish_v1/` | Polish | **V1** — select on the original dev | `baseline`, `aug_{Llama8B,Qwen8B,Gemma9B}`, `ft_{…}` |
+| `configs/depth_ablation/` | JSL | — | `baseline_L{1,3,6}` (encoder/decoder depth) |
 
-Fine-tuning configs resume a pre-trained checkpoint via `train.py --resume` (the
-final-epoch augmentation checkpoint) and already carry the reduced learning rate.
+Within a group: `baseline` = no augmentation (validation-strategy-independent,
+so identical across V1/V2); `aug_<LLM>` = augmentation regime (100 ep, lr 4e-4);
+`ft_<LLM>` = fine-tuning regime (30 ep, lr 5e-5) — resume the final-epoch
+augmentation checkpoint via `train.py --resume`. V1 and V2 differ only in which
+dev set selects the *best* checkpoint; the final-epoch (latest) checkpoint is
+identical, so the paper's main results are the same under either.
 
 ## Setup
 
@@ -148,14 +151,14 @@ python scripts/preprocess.py \
     --folder_key sent_id
 
 # 2. Train
-python scripts/train.py --config configs/06/06transformer_slt_ja_clean_baseline_w.yaml \
-    --seed 42 --checkpoint_dir checkpoints/06/baseline/seed42 --ckpt_metric wer
+python scripts/train.py --config configs/japanese_v2/baseline.yaml \
+    --seed 42 --checkpoint_dir checkpoints/japanese_v2/baseline/seed42 --ckpt_metric wer
 
 # 3. Evaluate (BLEU, chrF/chrF++, ROUGE, METEOR, BERTScore, BLEURT, COMET, WER)
 python scripts/evaluate.py \
-    --config     configs/06/06transformer_slt_ja_clean_baseline_w.yaml \
-    --checkpoint checkpoints/06/baseline/seed42/best.pt \
-    --output_dir results/06/baseline/seed42 \
+    --config     configs/japanese_v2/baseline.yaml \
+    --checkpoint checkpoints/japanese_v2/baseline/seed42/best.pt \
+    --output_dir results/japanese_v2/baseline/seed42 \
     --beam_size  4
 ```
 

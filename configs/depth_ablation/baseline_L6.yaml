@@ -1,0 +1,40 @@
+# Japanese SLT — encoder/decoder depth ablation (baseline, seed 42) — depth 6 encoder + 6 decoder layers
+# See README.md ("Config sets") and REPRODUCE.md.
+
+data:
+  label_dir:        "data/labels_vsplit/japanese/baseline/filtered"
+  features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/depth_ablation/baseline_L6"
+  video_path:       "data/output/japanese"
+
+  max_frames:       128
+  sampling:         "uniform"
+  max_label_len:    128
+  min_freq:         1
+  resize:           [224, 224]
+  batch_size:       32
+  num_workers:      2
+  pin_memory:       true
+
+model:
+  feat_dim:             2048
+  d_model:              256
+  nhead:                8
+  num_encoder_layers:   6
+  num_decoder_layers:   6
+  dim_feedforward:      1024
+  dropout:              0.1
+
+training:
+  epochs:                   100
+  lr:                       4.0e-4
+  weight_decay:             1.0e-4
+  grad_clip:                1.0
+  warmup_steps:             500
+  label_smoothing:          0.1
+  use_amp:                  true
+  accumulate_grad_batches:  1
+  log_interval:             50
+  seed:                     42
+  checkpoint_dir:           "checkpoints/depth_ablation/baseline_L6/seed42"
+  ckpt_metric:              "wer"

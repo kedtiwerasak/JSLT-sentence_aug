@@ -1,16 +1,11 @@
-# configs/05/ — DEPTH ABLATION on the CLEAN (video-independent) split — 6 layers
-# Reviewer #1 point #4 (6 layers = standard Transformer depth). Shares clean-split
-# vocab (preprocessed_dir) with L1/L3.
-# Train:    python scripts/train.py --config configs/05/05transformer_slt_ja_clean_baseline_L6_w.yaml --ckpt_metric wer
-# Evaluate: conda run -n eval python scripts/evaluate.py --config <this> \
-#               --checkpoint checkpoints/05/baseline_clean_L6/best.pt --output_dir results/05/baseline_clean_L6 --beam_size 4
+# Japanese SLT — augmented-dev checkpoint selection (V2) — augmentation regime, paraphraser Gemma9B, 100 ep, lr 4e-4
+# See README.md ("Config sets") and REPRODUCE.md.
 
 data:
-  label_dir:        "data/labels_vsplit/japanese/baseline/filtered"
+  label_dir:        "data/labels_vsplit/japanese/Gemma9B/filetered_in_dev"
   features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
-  preprocessed_dir: "./preprocessed/japanese/05/baseline_clean"
+  preprocessed_dir: "./preprocessed/japanese_v2/aug_Gemma9B"
   video_path:       "data/output/japanese"
-
   max_frames:       128
   sampling:         "uniform"
   max_label_len:    128
@@ -24,8 +19,8 @@ model:
   feat_dim:             2048
   d_model:              256
   nhead:                8
-  num_encoder_layers:   6
-  num_decoder_layers:   6
+  num_encoder_layers:   1
+  num_decoder_layers:   1
   dim_feedforward:      1024
   dropout:              0.1
 
@@ -40,5 +35,5 @@ training:
   accumulate_grad_batches:  1
   log_interval:             50
   seed:                     42
-  checkpoint_dir:           "checkpoints/05/baseline_clean_L6"
+  checkpoint_dir:           "checkpoints/japanese_v2/aug_Gemma9B/seed42"
   ckpt_metric:              "wer"

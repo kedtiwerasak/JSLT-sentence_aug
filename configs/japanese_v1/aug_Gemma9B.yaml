@@ -1,11 +1,11 @@
-# configs/08/ — POLISH augmentation V1 (original dev). augmentation Llama-3.1-8B (mid fidelity/diversity)
-# Generality experiment (reviewer #1). label_dir uses /filtered (V1). depth 1, 100 ep.
-# Run: python scripts/train.py --config configs/08/08transformer_slt_pl_clean_Llama8B_w.yaml --seed <S> --checkpoint_dir checkpoints/08/pl_Llama8B/seed<S> --ckpt_metric wer
+# Japanese SLT — original-dev checkpoint selection (V1) — augmentation regime, paraphraser Gemma9B, 100 ep, lr 4e-4
+# See README.md ("Config sets") and REPRODUCE.md.
+
 data:
-  label_dir:        "data/labels_vsplit/polish/Llama8B/filtered"
-  features_dir:     "data/preprocessed/polish_sent_aug/features/resnet50"
-  preprocessed_dir: "./preprocessed/polish/08/Llama8B"
-  video_path:       "data/output/polish"
+  label_dir:        "data/labels_vsplit/japanese/Gemma9B/filtered"
+  features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
+  preprocessed_dir: "./preprocessed/japanese_v1/aug_Gemma9B"
+  video_path:       "data/output/japanese"
   max_frames:       128
   sampling:         "uniform"
   max_label_len:    128
@@ -14,6 +14,7 @@ data:
   batch_size:       32
   num_workers:      2
   pin_memory:       true
+
 model:
   feat_dim:             2048
   d_model:              256
@@ -22,6 +23,7 @@ model:
   num_decoder_layers:   1
   dim_feedforward:      1024
   dropout:              0.1
+
 training:
   epochs:                   100
   lr:                       4.0e-4
@@ -33,5 +35,5 @@ training:
   accumulate_grad_batches:  1
   log_interval:             50
   seed:                     42
-  checkpoint_dir:           "checkpoints/08/pl_Llama8B/seed42"
+  checkpoint_dir:           "checkpoints/japanese_v1/aug_Gemma9B/seed42"
   ckpt_metric:              "wer"

@@ -1,14 +1,10 @@
-# configs/06/ — CLEAN-SPLIT CORE augmentation matrix (video-independent split)
-# augmentation (all 3 LLMs pooled), V2 dev
-# Depth 1 (empirically justified by v5 depth ablation). Augmentation regime (100 ep).
-# checkpoint_dir/seed are overridden per run by run_clean_core.ps1 (3 seeds: 42/123/2024).
-# Train:    python scripts/train.py --config configs/06/06transformer_slt_ja_clean_ALLMs_w.yaml --seed <S> --checkpoint_dir checkpoints/06/ALLMs/seed<S> --ckpt_metric wer
-# Evaluate: conda run -n eval python scripts/evaluate.py --config configs/06/06transformer_slt_ja_clean_ALLMs_w.yaml --checkpoint <ckpt>/best.pt --output_dir results/06/ALLMs/seed<S> --beam_size 4
+# Japanese SLT — original-dev checkpoint selection (V1) — augmentation regime, paraphraser Llama8B, 100 ep, lr 4e-4
+# See README.md ("Config sets") and REPRODUCE.md.
 
 data:
-  label_dir:        "data/labels_vsplit/japanese/ALLMs/filetered_in_dev"
+  label_dir:        "data/labels_vsplit/japanese/Llama8B/filtered"
   features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
-  preprocessed_dir: "./preprocessed/japanese/06/ALLMs"
+  preprocessed_dir: "./preprocessed/japanese_v1/aug_Llama8B"
   video_path:       "data/output/japanese"
   max_frames:       128
   sampling:         "uniform"
@@ -39,5 +35,5 @@ training:
   accumulate_grad_batches:  1
   log_interval:             50
   seed:                     42
-  checkpoint_dir:           "checkpoints/06/ALLMs/seed42"
+  checkpoint_dir:           "checkpoints/japanese_v1/aug_Llama8B/seed42"
   ckpt_metric:              "wer"

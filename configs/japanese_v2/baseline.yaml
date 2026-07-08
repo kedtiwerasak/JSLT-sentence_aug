@@ -1,13 +1,10 @@
-# configs/07/ — CLEAN-SPLIT FINE-TUNING of the 06 augmented model (ALLMs)
-# Fine-tune the 06 ALLMs checkpoint (06/ALLMs/seed<S>/latest.pt) on the ORIGINAL-only
-# (baseline) clean training set. 30 ep, lr 5e-5, 50 warmup, depth 1. 3 seeds.
-# Uses the 06 (augmented) vocab via preprocessed_dir so the pretrained checkpoint loads.
-# Run (per seed S): python scripts/train.py --config configs/07/07transformer_slt_ja_clean_ft_ALLMs_w.yaml --seed <S> #     --resume checkpoints/07/ALLMs/seed<S>/init.pt --checkpoint_dir checkpoints/07/ALLMs/seed<S> --ckpt_metric wer
+# Japanese SLT — augmented-dev checkpoint selection (V2) — baseline, no augmentation (validation-strategy-independent), 100 ep
+# See README.md ("Config sets") and REPRODUCE.md.
 
 data:
   label_dir:        "data/labels_vsplit/japanese/baseline/filtered"
   features_dir:     "data/preprocessed/japanese_sent_aug/features/resnet50"
-  preprocessed_dir: "./preprocessed/japanese/07/ALLMs"   # holds the copied 06 augmented vocab.json
+  preprocessed_dir: "./preprocessed/japanese_v2/baseline"
   video_path:       "data/output/japanese"
   max_frames:       128
   sampling:         "uniform"
@@ -28,15 +25,15 @@ model:
   dropout:              0.1
 
 training:
-  epochs:                   30
-  lr:                       5.0e-5
+  epochs:                   100
+  lr:                       4.0e-4
   weight_decay:             1.0e-4
   grad_clip:                1.0
-  warmup_steps:             50
+  warmup_steps:             500
   label_smoothing:          0.1
   use_amp:                  true
   accumulate_grad_batches:  1
   log_interval:             50
   seed:                     42
-  checkpoint_dir:           "checkpoints/07/ALLMs/seed42"
+  checkpoint_dir:           "checkpoints/japanese_v2/baseline/seed42"
   ckpt_metric:              "wer"

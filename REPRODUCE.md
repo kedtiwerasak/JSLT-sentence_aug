@@ -82,44 +82,43 @@ tar -xzf release/japanese/labels_vsplit_augmented.tar.gz -C labels_vsplit/japane
 
 ## 5. Train
 
-Point a config's `label_dir` at the split you want — `release/<lang>/labels/baseline`
-for the baseline, or an unpacked augmented LLM under `labels_vsplit/` — and set
-`features_dir`/`preprocessed_dir` to step 3's output. The paper's config sets:
+Set a config's `label_dir` to the split you want and `features_dir`/`preprocessed_dir`
+to step 3's output. Configs are grouped by language × checkpoint-selection strategy
+(see the README "Config sets"):
 
-| Set | Regime |
+| Group | Regime |
 |---|---|
-| `configs/05` | JSL depth ablation (L1/L3/L6) |
-| `configs/06` | JSL augmentation (100 ep, lr 4e-4) |
-| `configs/07` | JSL fine-tuning (30 ep, lr 5e-5) |
-| `configs/08` | Polish augmentation |
-| `configs/09` | Polish fine-tuning |
+| `configs/japanese_v1/` | JSL, original-dev selection (V1): `baseline`, `aug_*`, `ft_*` |
+| `configs/japanese_v2/` | JSL, augmented-dev selection (V2): `baseline`, `aug_*`, `ft_*` |
+| `configs/polish_v1/` | Polish (V1): `baseline`, `aug_*`, `ft_*` |
+| `configs/depth_ablation/` | JSL depth ablation `baseline_L{1,3,6}` |
 
 ```bash
 # augmentation (or baseline)
-python scripts/train.py --config configs/06/06transformer_slt_ja_clean_baseline_w.yaml \
-    --seed 42 --checkpoint_dir checkpoints/06/baseline/seed42 --ckpt_metric wer
+python scripts/train.py --config configs/japanese_v2/aug_Qwen8B.yaml \
+    --seed 42 --checkpoint_dir checkpoints/japanese_v2/aug_Qwen8B/seed42 --ckpt_metric wer
 
 # fine-tuning: resume the final-epoch augmentation checkpoint
-python scripts/train.py --config configs/07/07transformer_slt_ja_clean_ft_Qwen8B_w.yaml \
-    --seed 42 --resume checkpoints/06/Qwen8B/seed42/latest.pt \
-    --checkpoint_dir checkpoints/07/Qwen8B/seed42 --ckpt_metric wer
+python scripts/train.py --config configs/japanese_v2/ft_Qwen8B.yaml \
+    --seed 42 --resume checkpoints/japanese_v2/aug_Qwen8B/seed42/latest.pt \
+    --checkpoint_dir checkpoints/japanese_v2/ft_Qwen8B/seed42 --ckpt_metric wer
 ```
 
 ## 6. Evaluate
 
 ```bash
 python scripts/evaluate.py \
-    --config     configs/06/06transformer_slt_ja_clean_baseline_w.yaml \
-    --checkpoint checkpoints/06/baseline/seed42/latest.pt \
-    --output_dir results/06/baseline/seed42 \
+    --config     configs/japanese_v2/baseline.yaml \
+    --checkpoint checkpoints/japanese_v2/baseline/seed42/latest.pt \
+    --output_dir results/japanese_v2/baseline/seed42 \
     --beam_size  4 --eval_metrics_dir ../evaluation_metrics
 ```
 
 Polish is identical — swap `japanese` → `polish` throughout (its released video
 IDs, filter, metadata, baseline labels, and augmented archive are all under
-`release/polish/`) and use `configs/08` (Polish augmentation) and `configs/09`
-(Polish fine-tuning). Repeat training across seeds 42/123/2024 and aggregate with
-`scripts/aggregate_seeds.py` to reproduce the paper's mean ± std.
+`release/polish/`) and use the `configs/polish_v1/` configs. Repeat training across
+seeds 42/123/2024 and aggregate with `scripts/aggregate_seeds.py` to reproduce the
+paper's mean ± std.
 
 ---
 

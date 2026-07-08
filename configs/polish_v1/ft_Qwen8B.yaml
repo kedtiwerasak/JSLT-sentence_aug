@@ -1,10 +1,10 @@
-# configs/08/ — POLISH augmentation V1 (original dev). augmentation Qwen3-8B (high-fidelity)
-# Generality experiment (reviewer #1). label_dir uses /filtered (V1). depth 1, 100 ep.
-# Run: python scripts/train.py --config configs/08/08transformer_slt_pl_clean_Qwen8B_w.yaml --seed <S> --checkpoint_dir checkpoints/08/pl_Qwen8B/seed<S> --ckpt_metric wer
+# Polish SLT — original-dev checkpoint selection (V1) — fine-tuning regime (Qwen8B): pre-train augmented then fine-tune on original, 30 ep, lr 5e-5
+# See README.md ("Config sets") and REPRODUCE.md.
+
 data:
-  label_dir:        "data/labels_vsplit/polish/Qwen8B/filtered"
+  label_dir:        "data/labels_vsplit/polish/baseline/filtered"
   features_dir:     "data/preprocessed/polish_sent_aug/features/resnet50"
-  preprocessed_dir: "./preprocessed/polish/08/Qwen8B"
+  preprocessed_dir: "./preprocessed/polish_v1/ft_Qwen8B"
   video_path:       "data/output/polish"
   max_frames:       128
   sampling:         "uniform"
@@ -23,15 +23,15 @@ model:
   dim_feedforward:      1024
   dropout:              0.1
 training:
-  epochs:                   100
-  lr:                       4.0e-4
+  epochs:                   30
+  lr:                       5.0e-5
   weight_decay:             1.0e-4
   grad_clip:                1.0
-  warmup_steps:             500
+  warmup_steps:             50
   label_smoothing:          0.1
   use_amp:                  true
   accumulate_grad_batches:  1
   log_interval:             50
   seed:                     42
-  checkpoint_dir:           "checkpoints/08/pl_Qwen8B/seed42"
+  checkpoint_dir:           "checkpoints/polish_v1/ft_Qwen8B/seed42"
   ckpt_metric:              "wer"
